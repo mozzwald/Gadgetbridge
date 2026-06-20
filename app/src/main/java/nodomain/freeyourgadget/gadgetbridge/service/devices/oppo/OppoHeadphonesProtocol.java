@@ -363,7 +363,13 @@ public class OppoHeadphonesProtocol extends GBDeviceProtocol {
                 break;
             }
             case ANC_SELECTOR: {
-                final int valueCode = payload[2] & 0xFF;
+                final int valueCode;
+                if (payload.length == 3 || payload.length == 4) {
+                    valueCode = payload[payload.length - 1] & 0xFF;
+                } else {
+                    LOG.warn("Unexpected payload length: {}, expected 3 or 4", payload.length);
+                    break;
+                }
                 final AncConfigValue mode = AncConfigValue.fromCode(valueCode);
                 if (mode == null) {
                     LOG.warn("Unknown anc mode code {}", valueCode);

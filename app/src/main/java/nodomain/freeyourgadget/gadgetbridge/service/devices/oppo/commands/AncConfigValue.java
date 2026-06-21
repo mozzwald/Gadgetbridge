@@ -24,17 +24,20 @@ import java.util.Set;
 import androidx.annotation.Nullable;
 
 public enum AncConfigValue {
-    OFF(0x01, "0"),
-    TRANSPARENCY(0x02, "2"),
-    ON(0x08, "1");
+    OFF(0x01, "0", null),
+    TRANSPARENCY(0x02, "2", null),
+    ON(0x08, "1", new byte[] { 0x04, 0x10, 0x20 });
     ;
 
     private final int code;
     private final String prefId;
+    @Nullable
+    private final byte[] mirrors;
 
-    AncConfigValue(final int code, final String prefId) {
+    AncConfigValue(final int code, final String prefId, final byte[] mirrors) {
         this.code = code;
         this.prefId = prefId;
+        this.mirrors = mirrors;
     }
 
     public int getCode() {
@@ -44,7 +47,7 @@ public enum AncConfigValue {
     @Nullable
     public static AncConfigValue fromCode(final int code) {
         for (final AncConfigValue param : AncConfigValue.values()) {
-            if (param.code == code) {
+            if (param.matches(code)) {
                 return param;
             }
         }
@@ -103,5 +106,17 @@ public enum AncConfigValue {
             }
         }
         return modes;
+    }
+
+    private boolean matches(int code) {
+        if ((this.code & 0xFF) == (code & 0xFF))
+            return true;
+        if (mirrors != null) {
+            for (byte m : mirrors) {
+                if ((m & 0xFF) == (code & 0xFF))
+                    return true;
+            }
+        }
+        return false;
     }
 }

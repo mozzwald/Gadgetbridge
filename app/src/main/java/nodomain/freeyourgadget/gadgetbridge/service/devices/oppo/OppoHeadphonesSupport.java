@@ -22,8 +22,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.UUID;
-import java.util.List;
-import java.util.ArrayList;
 import java.util.EnumSet;
 
 import nodomain.freeyourgadget.gadgetbridge.impl.GBDevice;
@@ -76,9 +74,8 @@ public class OppoHeadphonesSupport extends AbstractHeadphoneSerialDeviceSupportV
 
     @Override
     protected TransactionBuilder initializeDevice(final TransactionBuilder builder) {
-
         final OppoHeadphonesCoordinator coordinator = (OppoHeadphonesCoordinator) getDevice().getDeviceCoordinator();
-        final List<MiscConfigType> supportedMiscConfigs = new ArrayList<>();
+        final EnumSet<MiscConfigType> supportedMiscConfigs = EnumSet.noneOf(MiscConfigType.class);
         final EnumSet<SubscriptionType> supportedSubscriptions = EnumSet.of(SubscriptionType.BATTERY);
         if (coordinator.supportsLdac(getDevice())) {
             supportedMiscConfigs.add(MiscConfigType.LDAC);

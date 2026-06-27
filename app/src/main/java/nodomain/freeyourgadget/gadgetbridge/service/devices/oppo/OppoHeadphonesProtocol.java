@@ -117,7 +117,7 @@ public class OppoHeadphonesProtocol extends GBDeviceProtocol {
         final short code = responseBuf.getShort();
         final OppoCommand command = OppoCommand.fromCode(code);
         if (command == null) {
-            LOG.warn("Unknown command code {}", String.format(Locale.ROOT, "0x%04x", code));
+            LOG.warn("Unknown command code 0x{}", intToHex(code, 4));
             return Collections.emptyList();
         }
 
@@ -125,7 +125,8 @@ public class OppoHeadphonesProtocol extends GBDeviceProtocol {
         final int payloadLength = responseBuf.getShort() & 0xffff;
 
         if (payloadLength > responseBuf.remaining()) {
-            // FIXME: #4672 - avoid crash on some incoming commands - what are we parsing wrong?
+            // FIXME: #4672 - avoid crash on some incoming commands - what are we parsing
+            // wrong?
             LOG.error("Payload length {} is larger than remaining {}", payloadLength, responseBuf.remaining());
             return Collections.emptyList();
         } else if (payloadLength < responseBuf.remaining()) {
@@ -244,7 +245,8 @@ public class OppoHeadphonesProtocol extends GBDeviceProtocol {
                 continue;
             }
 
-            final BatteryState batteryState = (payload[i + 1] & 0x80) != 0 ? BatteryState.BATTERY_CHARGING : BatteryState.BATTERY_NORMAL;
+            final BatteryState batteryState = (payload[i + 1] & 0x80) != 0 ? BatteryState.BATTERY_CHARGING
+                    : BatteryState.BATTERY_NORMAL;
 
             LOG.debug("Got battery {}: {}%, {}", batteryIndex, batteryLevel, batteryState);
 
@@ -256,14 +258,14 @@ public class OppoHeadphonesProtocol extends GBDeviceProtocol {
         }
 
         List<Integer> processedBatteries = events.stream()
-            .map(event -> ((GBDeviceEventBatteryInfo) event).batteryIndex)
-            .toList();
+                .map(event -> ((GBDeviceEventBatteryInfo) event).batteryIndex)
+                .toList();
 
         for (int i = 0; i < 3; i++) {
             if (processedBatteries.contains(i)) {
                 continue;
             }
-            
+
             final GBDeviceEventBatteryInfo eventBatteryInfo = new GBDeviceEventBatteryInfo();
             eventBatteryInfo.batteryIndex = i;
             eventBatteryInfo.level = -1;
@@ -326,7 +328,8 @@ public class OppoHeadphonesProtocol extends GBDeviceProtocol {
             }
             nonNullParts.add(fwVersionParts[i]);
             if (fwVersionParts[i].contains(".")) {
-                // Realme devices have the version already with the dots, repeated multiple times
+                // Realme devices have the version already with the dots, repeated multiple
+                // times
                 break;
             }
         }
@@ -341,13 +344,12 @@ public class OppoHeadphonesProtocol extends GBDeviceProtocol {
         return events;
     }
 
-
     private static List<GBDeviceEvent> parseSubscription(final byte[] payload) {
         final List<GBDeviceEvent> events = new ArrayList<>();
         final int typeCode = payload[0] & 0xff;
         final SubscriptionType type = SubscriptionType.fromCode(typeCode);
         if (type == null) {
-            LOG.warn("Unknown subcription type {}", String.format(Locale.ROOT, "0x%02x", typeCode));
+            LOG.warn("Unknown subcription type 0x{}", intToHex(typeCode, 2));
             return events;
         }
 
@@ -370,16 +372,15 @@ public class OppoHeadphonesProtocol extends GBDeviceProtocol {
                     LOG.warn("Unexpected payload length: {}, expected 3 or 4", payload.length);
                     break;
                 }
-                final AncConfigValue mode = AncConfigValue.fromCode(valueCode);
-                if (mode == null) {
-                    LOG.warn("Unknown anc mode code {}", valueCode);
+                final AncConfigValue value = AncConfigValue.fromCode(valueCode);
+                if (value == null) {
+                    LOG.warn("Unknown anc value code 0x{}", intToHex(valueCode, 2));
                     break;
                 }
-                LOG.debug("Got anc config for MODE = {}", mode);
+                LOG.debug("Got anc config for MODE = {}", value);
                 eventUpdatePreferences.withPreference(
-                    OppoHeadphonesPreferences.ANC_SELECTOR,
-                    mode.getPrefId()
-                );
+                        OppoHeadphonesPreferences.ANC_SELECTOR,
+                        value.getPrefId());
                 events.add(eventUpdatePreferences);
                 break;
             }
@@ -387,9 +388,8 @@ public class OppoHeadphonesProtocol extends GBDeviceProtocol {
                 final boolean isEnabled = ((payload[1] & 0xFF) == 0x01);
                 LOG.debug("Got misc config for GAME_MODE = {}", isEnabled);
                 eventUpdatePreferences.withPreference(
-                    OppoHeadphonesPreferences.GAME_MODE,
-                    isEnabled
-                );
+                        OppoHeadphonesPreferences.GAME_MODE,
+                        isEnabled);
                 events.add(eventUpdatePreferences);
                 break;
             }
@@ -418,30 +418,27 @@ public class OppoHeadphonesProtocol extends GBDeviceProtocol {
                 case LDAC:
                     LOG.debug("Got misc config for LDAC = {}", isEnabled);
                     eventUpdatePreferences.withPreference(
-                        OppoHeadphonesPreferences.LDAC,
-                        isEnabled
-                    );
+                            OppoHeadphonesPreferences.LDAC,
+                            isEnabled);
                     break;
                 case MULTIPOINT:
                     LOG.debug("Got misc config for MULTIPOINT = {}", isEnabled);
                     eventUpdatePreferences.withPreference(
-                        OppoHeadphonesPreferences.MULTIPOINT,
-                        isEnabled
-                    );
+                            OppoHeadphonesPreferences.MULTIPOINT,
+                            isEnabled);
                     break;
                 case GAME_MODE:
                     LOG.debug("Got misc config for GAME_MODE = {}", isEnabled);
                     eventUpdatePreferences.withPreference(
-                        OppoHeadphonesPreferences.GAME_MODE,
-                        isEnabled
-                    );
+                            OppoHeadphonesPreferences.GAME_MODE,
+                            isEnabled);
                     break;
                 default:
-                    LOG.warn("Unknown misc config type code {}", typeCode);
+                    LOG.warn("Unknown misc config type code 0x{}", intToHex(typeCode, 2));
                     break;
             }
         }
-        return eventUpdatePreferences; 
+        return eventUpdatePreferences;
     }
 
     private static GBDeviceEvent parseTouchConfig(final byte[] payload) {
@@ -456,15 +453,15 @@ public class OppoHeadphonesProtocol extends GBDeviceProtocol {
             final TouchConfigValue value = TouchConfigValue.fromCode(valueCode);
 
             if (side == null) {
-                LOG.warn("Unknown touch side code {}", sideCode);
+                LOG.warn("Unknown touch side code 0x{}", intToHex(sideCode, 2));
                 continue;
             }
             if (type == null) {
-                LOG.warn("Unknown touch type code {}", typeCode);
+                LOG.warn("Unknown touch type code 0x{}", intToHex(typeCode, 4));
                 continue;
             }
             if (value == null) {
-                LOG.warn("Unknown touch value code {}", valueCode);
+                LOG.warn("Unknown touch value code 0x{}", intToHex(valueCode, 2));
                 continue;
             }
 
@@ -472,10 +469,9 @@ public class OppoHeadphonesProtocol extends GBDeviceProtocol {
 
             eventUpdatePreferences.withPreference(
                     OppoHeadphonesPreferences.getTouchKey(side, type),
-                    value.name().toLowerCase(Locale.ROOT)
-            );
+                    value.name().toLowerCase(Locale.ROOT));
         }
-        return eventUpdatePreferences; 
+        return eventUpdatePreferences;
     }
 
     private static GBDeviceEvent parseAncConfig(final byte[] payload) {
@@ -486,30 +482,31 @@ public class OppoHeadphonesProtocol extends GBDeviceProtocol {
 
         final AncConfigType type = AncConfigType.fromCode(typeCode);
         if (type == null) {
-            LOG.warn("Unknown anc type code {}", typeCode);
+            LOG.warn("Unknown anc type code 0x{}", intToHex(typeCode, 2));
             return event;
         }
 
         switch (type) {
             case MODE: {
-                final AncConfigValue mode = AncConfigValue.fromCode(valueCode);
-                if (mode == null) {
-                    LOG.warn("Unknown anc mode code {}", valueCode);
+                final AncConfigValue value = AncConfigValue.fromCode(valueCode);
+                if (value == null) {
+                    LOG.warn("Unknown anc value code 0x{}", intToHex(valueCode, 2));
                     break;
                 }
 
-                LOG.debug("Got anc config for {} = {}", type, mode);
-                event.withPreference(OppoHeadphonesPreferences.ANC_SELECTOR, mode.getPrefId());
+                LOG.debug("Got anc config for {} = {}", type, value);
+                event.withPreference(OppoHeadphonesPreferences.ANC_SELECTOR, value.getPrefId());
                 break;
             }
             case TOUCH_CYCLE_MODES: {
-                final EnumSet<AncConfigValue> modes = AncConfigValue.fromMask(valueCode);
-                if (!modes.isEmpty()) {
-                    final Set<String> prefIds = AncConfigValue.toPrefIds(modes);
-
-                    LOG.debug("Got anc config for {} = {}", type, prefIds);
-                    event.withPreference(OppoHeadphonesPreferences.ANC_TOUCH_CYCLE_MODES, prefIds);
+                final EnumSet<AncConfigValue> values = AncConfigValue.fromMask(valueCode);
+                if (values.isEmpty()) {
+                    LOG.warn("Unknown anc value mask 0x{}", intToHex(valueCode, 2));
+                    break;
                 }
+                final Set<String> valuePrefIds = AncConfigValue.toPrefIds(values);
+                LOG.debug("Got anc config for {} = {}", type, valuePrefIds);
+                event.withPreference(OppoHeadphonesPreferences.ANC_TOUCH_CYCLE_MODES, valuePrefIds);
                 break;
             }
             default: {
@@ -527,7 +524,7 @@ public class OppoHeadphonesProtocol extends GBDeviceProtocol {
 
     @Override
     public byte[] encodeFindDevice(final boolean start) {
-        return encodeMessage(OppoCommand.FIND_DEVICE_REQ, new byte[]{(byte) (start ? 0x01 : 0x00)});
+        return encodeMessage(OppoCommand.FIND_DEVICE_REQ, new byte[] { (byte) (start ? 0x01 : 0x00) });
     }
 
     @Override
@@ -569,26 +566,27 @@ public class OppoHeadphonesProtocol extends GBDeviceProtocol {
         }
 
         if (config.equals(OppoHeadphonesPreferences.ANC_SELECTOR)) {
-            final String prefId = prefs.getString(OppoHeadphonesPreferences.ANC_SELECTOR, "0");
-            AncConfigValue mode = AncConfigValue.fromPrefId(prefId);
-            if (mode == null) {
-                LOG.debug("Unknown ANC prefId = \"{}\"", prefId);
-                mode = AncConfigValue.OFF;
-            } 
-            LOG.debug("Sending ANC mode = {}", mode);
-            return encodeAncModeSet(mode);
+            final String valuePrefId = prefs.getString(OppoHeadphonesPreferences.ANC_SELECTOR, "0");
+            AncConfigValue value = AncConfigValue.fromPrefId(valuePrefId);
+            if (value == null) {
+                LOG.warn("Unknown ANC prefId = \"{}\"", valuePrefId);
+                return super.encodeSendConfiguration(config);
+            }
+            LOG.debug("Sending ANC value = {}", value);
+            return encodeAncModeSet(value);
         }
 
         if (config.equals(OppoHeadphonesPreferences.ANC_TOUCH_CYCLE_MODES)) {
-            final Set<String> prefIds = prefs.getStringSet(OppoHeadphonesPreferences.ANC_TOUCH_CYCLE_MODES, Collections.emptySet());
-            final EnumSet<AncConfigValue> modes = AncConfigValue.fromPrefIds(prefIds);
-            if (modes.size() < 2) {
-                LOG.warn("ANC cycle must contain at least 2 modes. Current selection: {}", modes);
+            final Set<String> valuePrefIds = prefs.getStringSet(OppoHeadphonesPreferences.ANC_TOUCH_CYCLE_MODES,
+                    Collections.emptySet());
+            final EnumSet<AncConfigValue> values = AncConfigValue.fromPrefIds(valuePrefIds);
+            if (values.size() < 2) {
+                LOG.warn("ANC cycle must contain at least 2 values. Current selection: {}", values);
                 return super.encodeSendConfiguration(config);
             }
 
-            LOG.debug("Sending ANC touch cycle modes = {}", modes);
-            return encodeAncTouchCycleModesSet(modes);
+            LOG.debug("Sending ANC touch cycle values = {}", values);
+            return encodeAncTouchCycleModesSet(values);
         }
 
         return super.encodeSendConfiguration(config);
@@ -598,7 +596,8 @@ public class OppoHeadphonesProtocol extends GBDeviceProtocol {
         return encodeMessage(OppoCommand.BATTERY_REQ, new byte[0]);
     }
 
-    private byte[] encodeTouchConfigSet(final TouchConfigSide side, final TouchConfigType type, final TouchConfigValue value) {
+    private byte[] encodeTouchConfigSet(final TouchConfigSide side, final TouchConfigType type,
+            final TouchConfigValue value) {
         final ByteBuffer buf = ByteBuffer.allocate(5).order(ByteOrder.LITTLE_ENDIAN);
         buf.put((byte) 0x01);
         buf.put((byte) side.getCode());
@@ -608,26 +607,26 @@ public class OppoHeadphonesProtocol extends GBDeviceProtocol {
     }
 
     public byte[] encodeTouchConfigReq() {
-        return encodeMessage(OppoCommand.TOUCH_CONFIG_REQ, new byte[]{0x02, 0x03, 0x01});
+        return encodeMessage(OppoCommand.TOUCH_CONFIG_REQ, new byte[] { 0x02, 0x03, 0x01 });
     }
 
     public byte[] encodeLdacSet(final boolean enable) {
         final byte[] payload = new byte[] {
-            (byte) (enable ? 0x01 : 0x00)
+                (byte) (enable ? 0x01 : 0x00)
         };
         return encodeMiscConfigSet(MiscConfigType.LDAC, payload);
     }
 
     public byte[] encodeGameModeSet(final boolean enable) {
         final byte[] payload = new byte[] {
-            (byte) (enable ? 0x01 : 0x00)
+                (byte) (enable ? 0x01 : 0x00)
         };
         return encodeMiscConfigSet(MiscConfigType.GAME_MODE, payload);
     }
 
     public byte[] encodeMultipointSet(final boolean enable) {
         final byte[] payload = new byte[] {
-            (byte) (enable ? 0x01 : 0x00)
+                (byte) (enable ? 0x01 : 0x00)
         };
         return encodeMiscConfigSet(MiscConfigType.MULTIPOINT, payload);
     }
@@ -654,29 +653,29 @@ public class OppoHeadphonesProtocol extends GBDeviceProtocol {
         return encodeMessage(OppoCommand.MISC_CONFIG_REQ, payload);
     }
 
-    public byte[] encodeAncModeSet(final AncConfigValue mode) {
+    public byte[] encodeAncModeSet(final AncConfigValue value) {
         final byte[] payload = new byte[] {
-            (byte) AncConfigType.MODE.getCode(),
-            (byte) 0x01,
-            (byte) mode.getCode()
+                (byte) AncConfigType.MODE.getCode(),
+                (byte) 0x01,
+                (byte) value.getCode()
         };
         return encodeMessage(OppoCommand.ANC_CONFIG_SET, payload);
     }
 
-    public byte[] encodeAncTouchCycleModesSet(final EnumSet<AncConfigValue> modes) {
-        final int mask = AncConfigValue.toMask(modes);
+    public byte[] encodeAncTouchCycleModesSet(final EnumSet<AncConfigValue> values) {
+        final int mask = AncConfigValue.toMask(values);
         final byte[] payload = new byte[] {
-            (byte) AncConfigType.TOUCH_CYCLE_MODES.getCode(),
-            (byte) 0x01,
-            (byte) mask 
+                (byte) AncConfigType.TOUCH_CYCLE_MODES.getCode(),
+                (byte) 0x01,
+                (byte) mask
         };
         return encodeMessage(OppoCommand.ANC_CONFIG_SET, payload);
     }
 
     public byte[] encodeAncConfigReq(final AncConfigType type) {
         final byte[] payload = new byte[] {
-            (byte) type.getCode(),
-            (byte) 0x01,
+                (byte) type.getCode(),
+                (byte) 0x01,
         };
         return encodeMessage(OppoCommand.ANC_CONFIG_REQ, payload);
     }
@@ -708,5 +707,9 @@ public class OppoHeadphonesProtocol extends GBDeviceProtocol {
         buf.putShort((short) payload.length);
         buf.put(payload);
         return buf.array();
+    }
+
+    private static String intToHex(final int code, final int len) {
+        return String.format(Locale.ROOT, "%0" + len + "x", code);
     }
 }

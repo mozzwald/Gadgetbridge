@@ -373,6 +373,7 @@ public class OppoHeadphonesProtocol extends GBDeviceProtocol {
                 final AncConfigValue mode = AncConfigValue.fromCode(valueCode);
                 if (mode == null) {
                     LOG.warn("Unknown anc mode code {}", valueCode);
+                    break;
                 }
                 LOG.debug("Got anc config for MODE = {}", mode);
                 eventUpdatePreferences.withPreference(

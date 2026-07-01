@@ -582,7 +582,7 @@ public class OppoHeadphonesProtocol extends GBDeviceProtocol {
             final EnumSet<AncConfigValue> values = AncConfigValue.fromPrefIds(valuePrefIds);
             if (values.size() < 2) {
                 LOG.warn("ANC cycle must contain at least 2 values. Current selection: {}", values);
-                return super.encodeSendConfiguration(config);
+                return encodeAncConfigReq(AncConfigType.TOUCH_CYCLE_MODES);
             }
 
             LOG.debug("Sending ANC touch cycle values = {}", values);

@@ -547,48 +547,41 @@ public class OppoHeadphonesProtocol extends GBDeviceProtocol {
             return encodeTouchConfigSet(side, type, value);
         }
 
-        if (config.equals(OppoHeadphonesPreferences.LDAC)) {
-            final boolean value = prefs.getBoolean(OppoHeadphonesPreferences.LDAC, false);
-            LOG.debug("Sending ldac = {}", value);
-            return encodeLdacSet(value);
+        switch (config) {
+            case OppoHeadphonesPreferences.LDAC:
+                final boolean ldacValue = prefs.getBoolean(config, false);
+                LOG.debug("Sending LDAC = {}", ldacValue);
+                return encodeLdacSet(ldacValue);
+            case OppoHeadphonesPreferences.MULTIPOINT:
+                final boolean multipointValue = prefs.getBoolean(config, false);
+                LOG.debug("Sending multipoint = {}", multipointValue);
+                return encodeMultipointSet(multipointValue);
+            case OppoHeadphonesPreferences.GAME_MODE:
+                final boolean gameModeValue = prefs.getBoolean(config, false);
+                LOG.debug("Sending game mode = {}", gameModeValue);
+                return encodeGameModeSet(gameModeValue);
+            case OppoHeadphonesPreferences.ANC_SELECTOR:
+                final String ancSelectorValuePrefId = prefs.getString(config, "0");
+                AncConfigValue ancSelectorValue = AncConfigValue.fromPrefId(ancSelectorValuePrefId);
+                if (ancSelectorValue == null) {
+                    LOG.warn("Unknown ANC prefId = \"{}\"", ancSelectorValuePrefId);
+                    return super.encodeSendConfiguration(config);
+                }
+                LOG.debug("Sending ANC value = {}", ancSelectorValue);
+                return encodeAncModeSet(ancSelectorValue);
+            case OppoHeadphonesPreferences.ANC_TOUCH_CYCLE_MODES:
+                final Set<String> valuePrefIds = prefs.getStringSet(config, Collections.emptySet());
+                final EnumSet<AncConfigValue> values = AncConfigValue.fromPrefIds(valuePrefIds);
+                if (values.size() < 2) {
+                    LOG.warn("ANC cycle must contain at least 2 values. Current selection: {}", values);
+                    return encodeAncConfigReq(AncConfigType.TOUCH_CYCLE_MODES);
+                }
+
+                LOG.debug("Sending ANC touch cycle values = {}", values);
+                return encodeAncTouchCycleModesSet(values);
+            default:
+                break;
         }
-
-        if (config.equals(OppoHeadphonesPreferences.MULTIPOINT)) {
-            final boolean value = prefs.getBoolean(OppoHeadphonesPreferences.MULTIPOINT, false);
-            LOG.debug("Sending multipoint = {}", value);
-            return encodeMultipointSet(value);
-        }
-
-        if (config.equals(OppoHeadphonesPreferences.GAME_MODE)) {
-            final boolean value = prefs.getBoolean(OppoHeadphonesPreferences.GAME_MODE, false);
-            LOG.debug("Sending game mode = {}", value);
-            return encodeGameModeSet(value);
-        }
-
-        if (config.equals(OppoHeadphonesPreferences.ANC_SELECTOR)) {
-            final String valuePrefId = prefs.getString(OppoHeadphonesPreferences.ANC_SELECTOR, "0");
-            AncConfigValue value = AncConfigValue.fromPrefId(valuePrefId);
-            if (value == null) {
-                LOG.warn("Unknown ANC prefId = \"{}\"", valuePrefId);
-                return super.encodeSendConfiguration(config);
-            }
-            LOG.debug("Sending ANC value = {}", value);
-            return encodeAncModeSet(value);
-        }
-
-        if (config.equals(OppoHeadphonesPreferences.ANC_TOUCH_CYCLE_MODES)) {
-            final Set<String> valuePrefIds = prefs.getStringSet(OppoHeadphonesPreferences.ANC_TOUCH_CYCLE_MODES,
-                    Collections.emptySet());
-            final EnumSet<AncConfigValue> values = AncConfigValue.fromPrefIds(valuePrefIds);
-            if (values.size() < 2) {
-                LOG.warn("ANC cycle must contain at least 2 values. Current selection: {}", values);
-                return encodeAncConfigReq(AncConfigType.TOUCH_CYCLE_MODES);
-            }
-
-            LOG.debug("Sending ANC touch cycle values = {}", values);
-            return encodeAncTouchCycleModesSet(values);
-        }
-
         return super.encodeSendConfiguration(config);
     }
 

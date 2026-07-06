@@ -4435,7 +4435,7 @@
         <item>voice_assistant</item>
         <item>voice_assistant_realme</item>
         <item>game_mode</item>
-        <item>noise_control</item>
+        <item>anc_cycle</item>
     </string-array>
 
     <string-array name="cmf_buds_touch_tap_names">

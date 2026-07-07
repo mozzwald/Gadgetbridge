@@ -24,6 +24,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -46,6 +47,7 @@ import nodomain.freeyourgadget.gadgetbridge.R;
 import nodomain.freeyourgadget.gadgetbridge.GBApplication;
 import nodomain.freeyourgadget.gadgetbridge.impl.GBDevice;
 import nodomain.freeyourgadget.gadgetbridge.util.StringUtils;
+import nodomain.freeyourgadget.gadgetbridge.util.GB;
 import nodomain.freeyourgadget.gadgetbridge.model.BatteryState;
 import nodomain.freeyourgadget.gadgetbridge.service.btbr.TransactionBuilder;
 import nodomain.freeyourgadget.gadgetbridge.service.btle.BLETypeConversions;
@@ -799,6 +801,15 @@ public class OppoHeadphonesSupport extends AbstractHeadphoneBTBRDeviceSupport {
                 case MultipointPairingActivity.ACTION_MULTIPOINT_ENABLE -> multipointSet(true);
                 case MultipointPairingActivity.ACTION_MULTIPOINT_DISABLE -> multipointSet(false);
                 case MultipointPairingActivity.ACTION_MULTIPOINT_GET_STATUS -> multipointGet();
+                case MultipointPairingActivity.ACTION_MULTIPOINT_START_PAIRING -> {
+                    final boolean isEnabled = intent.getBooleanExtra(
+                            MultipointPairingActivity.EXTRA_PAIRING_ENABLED,
+                            false);
+                    if (isEnabled) {
+                        final String message = context.getString(R.string.unsupported);
+                        GB.toast(context, message, Toast.LENGTH_SHORT, GB.WARN);
+                    }
+                }
                 default -> LOG.warn("Unknown action {}", action);
             }
         }

@@ -89,6 +89,7 @@ public class OppoHeadphonesSupport extends AbstractHeadphoneBTBRDeviceSupport {
 
     @Override
     protected TransactionBuilder initializeDevice(final TransactionBuilder builder) {
+        packetBuffer.clear();
         subscriptionSet(builder);
         firmwareVersionGet(builder);
         batteryGet(builder);
@@ -122,10 +123,16 @@ public class OppoHeadphonesSupport extends AbstractHeadphoneBTBRDeviceSupport {
 
     @Override
     public void onSocketRead(final byte[] data) {
+        if (packetBuffer.remaining() < data.length) {
+            LOG.warn("Packet buffer overflow, resetting. remaining={}, incoming={}",
+                    packetBuffer.remaining(), data.length);
+            packetBuffer.clear();
+        }
+
         packetBuffer.put(data);
         packetBuffer.flip();
 
-        while (packetBuffer.position() < packetBuffer.limit()) {
+        while (packetBuffer.hasRemaining()) {
             packetBuffer.mark();
 
             if (packetBuffer.remaining() < 2) {
@@ -135,22 +142,52 @@ public class OppoHeadphonesSupport extends AbstractHeadphoneBTBRDeviceSupport {
 
             final byte preamble = packetBuffer.get();
             if (preamble != CMD_PREAMBLE) {
-                LOG.warn("Unexpected preamble {}", preamble);
+                LOG.warn("Unexpected preamble {}, skipping 1 byte", preamble);
                 continue;
             }
 
             final int totalLength = packetBuffer.get() & 0xFF;
-            if (packetBuffer.limit() - packetBuffer.position() < totalLength) {
-                LOG.error("Got partial response with {} bytes, expected {}",
-                        packetBuffer.limit() - packetBuffer.position(), totalLength);
+            if (packetBuffer.remaining() < totalLength) {
+                LOG.info("Got partial response with {} bytes, expected {}",
+                        packetBuffer.remaining(), totalLength);
+                packetBuffer.reset();
                 break;
             }
 
-            final byte[] singleResponse = new byte[totalLength + 2];
-            packetBuffer.position(packetBuffer.position() - 2);
-            packetBuffer.get(singleResponse);
+            final int one = packetBuffer.get();
+            if (one != 1) {
+                packetBuffer.position(packetBuffer.position() - 1);
+            }
 
-            handlePayload(singleResponse);
+            final int nextPacketPosition = packetBuffer.position() + totalLength;
+
+            final short zero = packetBuffer.getShort();
+            if (zero != 0 && zero != 4 && zero != 8) {
+                // 0 on oppo, 4 on realme?
+                // 8 on realme buds t200?
+                LOG.warn("Unexpected bytes: {}, expected 0 or 4", zero);
+            }
+
+            final short code = packetBuffer.getShort();
+            final OppoCommand command = OppoCommand.fromCode(code);
+            if (command == null) {
+                LOG.warn("Unknown command code 0x{}", intToHex(code, 4));
+                packetBuffer.position(nextPacketPosition);
+                continue;
+            }
+
+            final int seq = packetBuffer.get();
+            final int payloadLength = packetBuffer.getShort() & 0xFFFF;
+            final int expectedPayloadLength = totalLength - 7;
+            if (payloadLength != expectedPayloadLength) {
+                LOG.error("Unexpected payload length: {}, expected {}", payloadLength, expectedPayloadLength);
+                packetBuffer.position(nextPacketPosition);
+                continue;
+            }
+
+            final byte[] payload = new byte[payloadLength];
+            packetBuffer.get(payload);
+            handleCommand(command, payload);
         }
 
         packetBuffer.compact();
@@ -169,53 +206,6 @@ public class OppoHeadphonesSupport extends AbstractHeadphoneBTBRDeviceSupport {
             case OppoHeadphonesPreferences.ANC_MODE -> ancModeSet();
             case OppoHeadphonesPreferences.TOUCH_ANC_CYCLE_MODES -> touchAncCycleModesSet();
         }
-    }
-
-    private void handlePayload(final byte[] responseData) {
-        final ByteBuffer responseBuf = ByteBuffer.wrap(responseData).order(ByteOrder.LITTLE_ENDIAN);
-        final byte preamble = responseBuf.get();
-
-        if (preamble != CMD_PREAMBLE) {
-            LOG.error("Unexpected preamble {}", preamble);
-            return;
-        }
-
-        final int totalLength = responseBuf.get() & 0xff;
-        if (responseData.length != totalLength + 2) {
-            LOG.error("Invalid number of bytes {}, expected {}", responseData.length, totalLength + 2);
-            return;
-        }
-
-        final short zero = responseBuf.getShort();
-        if (zero != 0 && zero != 4) {
-            // 0 on oppo, 4 on realme?
-            // #4672 - sometimes 1 on oppo?
-            LOG.warn("Unexpected bytes: {}, expected 0 or 4", zero);
-        }
-
-        final short code = responseBuf.getShort();
-        final OppoCommand command = OppoCommand.fromCode(code);
-        if (command == null) {
-            LOG.warn("Unknown command code 0x{}", intToHex(code, 4));
-            return;
-        }
-
-        final int seq = responseBuf.get();
-        final int payloadLength = responseBuf.getShort() & 0xffff;
-
-        if (payloadLength > responseBuf.remaining()) {
-            // FIXME: #4672 - avoid crash on some incoming commands - what are we parsing
-            // wrong?
-            LOG.error("Payload length {} is larger than remaining {}", payloadLength, responseBuf.remaining());
-            return;
-        } else if (payloadLength < responseBuf.remaining()) {
-            // leftover bytes?
-            LOG.warn("Payload length {} is smaller than remaining {}", payloadLength, responseBuf.remaining());
-        }
-
-        final byte[] payload = new byte[payloadLength];
-        responseBuf.get(payload);
-        handleCommand(command, payload);
     }
 
     private void handleCommand(OppoCommand command, byte[] payload) {

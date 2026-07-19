@@ -104,6 +104,9 @@ public interface DeviceService extends EventHandler {
     String EXTRA_NOTIFICATION_SOURCEAPPID = "notification_sourceappid";
     String EXTRA_NOTIFICATION_SUBJECT = "notification_subject";
     String EXTRA_NOTIFICATION_TITLE = "notification_title";
+    String EXTRA_NOTIFICATION_CONVERSATION_TITLE = "notification_conversation_title";
+    String EXTRA_NOTIFICATION_CONVERSATION_SENDER = "notification_conversation_sender";
+    String EXTRA_NOTIFICATION_CONVERSATION_BODY = "notification_conversation_body";
     String EXTRA_NOTIFICATION_TYPE = "notification_type";
     String EXTRA_NOTIFICATION_ACTIONS = "notification_actions";
     String EXTRA_NOTIFICATION_ICONID = "notification_iconid";

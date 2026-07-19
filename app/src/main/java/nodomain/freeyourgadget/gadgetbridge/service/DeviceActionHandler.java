@@ -134,6 +134,9 @@ public class DeviceActionHandler {
                 if (notificationSpec.body == null) {
                     notificationSpec.body = "";
                 }
+                notificationSpec.conversationTitle = intentCopy.getStringExtra(EXTRA_NOTIFICATION_CONVERSATION_TITLE);
+                notificationSpec.conversationSender = intentCopy.getStringExtra(EXTRA_NOTIFICATION_CONVERSATION_SENDER);
+                notificationSpec.conversationBody = intentCopy.getStringExtra(EXTRA_NOTIFICATION_CONVERSATION_BODY);
                 notificationSpec.sourceName = intentCopy.getStringExtra(EXTRA_NOTIFICATION_SOURCENAME);
                 notificationSpec.type = (NotificationType) intentCopy.getSerializableExtra(EXTRA_NOTIFICATION_TYPE);
                 notificationSpec.attachedActions = (ArrayList<NotificationSpec.Action>) intentCopy.getSerializableExtra(EXTRA_NOTIFICATION_ACTIONS);

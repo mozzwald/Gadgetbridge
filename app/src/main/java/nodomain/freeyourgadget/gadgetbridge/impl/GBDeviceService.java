@@ -76,6 +76,9 @@ public class GBDeviceService implements DeviceService {
             EXTRA_NOTIFICATION_SUBJECT,
             EXTRA_NOTIFICATION_TITLE,
             EXTRA_NOTIFICATION_BODY,
+            EXTRA_NOTIFICATION_CONVERSATION_TITLE,
+            EXTRA_NOTIFICATION_CONVERSATION_SENDER,
+            EXTRA_NOTIFICATION_CONVERSATION_BODY,
             EXTRA_NOTIFICATION_SOURCENAME,
             EXTRA_CALL_DISPLAYNAME,
             EXTRA_CALL_SOURCENAME,
@@ -186,6 +189,9 @@ public class GBDeviceService implements DeviceService {
                 .putExtra(EXTRA_NOTIFICATION_SUBJECT, hideMessageDetails ? null : notificationSpec.subject)
                 .putExtra(EXTRA_NOTIFICATION_TITLE, hideMessageDetails ? null : notificationSpec.title)
                 .putExtra(EXTRA_NOTIFICATION_BODY, hideMessageDetails || hideMessageBodyOnly ? null : notificationSpec.body)
+                .putExtra(EXTRA_NOTIFICATION_CONVERSATION_TITLE, hideMessageDetails ? null : notificationSpec.conversationTitle)
+                .putExtra(EXTRA_NOTIFICATION_CONVERSATION_SENDER, hideMessageDetails ? null : notificationSpec.conversationSender)
+                .putExtra(EXTRA_NOTIFICATION_CONVERSATION_BODY, hideMessageDetails || hideMessageBodyOnly ? null : notificationSpec.conversationBody)
                 .putExtra(EXTRA_NOTIFICATION_ID, notificationSpec.getId())
                 .putExtra(EXTRA_NOTIFICATION_KEY, notificationSpec.key)
                 .putExtra(EXTRA_NOTIFICATION_TYPE, notificationSpec.type)

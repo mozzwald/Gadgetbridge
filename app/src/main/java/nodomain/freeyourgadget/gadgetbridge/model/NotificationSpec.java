@@ -32,6 +32,9 @@ public class NotificationSpec {
     public String title;
     public String subject;
     public String body;
+    public String conversationTitle;
+    public String conversationSender;
+    public String conversationBody;
     public NotificationType type;
     public String sourceName;
     public String channelId;

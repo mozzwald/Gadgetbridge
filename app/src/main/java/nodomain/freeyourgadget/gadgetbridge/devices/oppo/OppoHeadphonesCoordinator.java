@@ -153,6 +153,10 @@ public abstract class OppoHeadphonesCoordinator extends AbstractBLClassicDeviceC
         return false;
     }
 
+    public boolean isMultipointMacLittle(@NonNull GBDevice device) {
+        return false;
+    }
+
     public boolean supportsGameMode(@NonNull GBDevice device) {
         return false;
     }

@@ -77,6 +77,10 @@ public class RealmeBudsAir6ProCoordinator extends OppoHeadphonesCoordinator {
         return true;
     }
 
+    public boolean isMultipointMacLittle(@NonNull GBDevice device) {
+        return true;
+    }
+
     @Override
     public boolean supportsGameMode(@NonNull GBDevice device) {
         return true;

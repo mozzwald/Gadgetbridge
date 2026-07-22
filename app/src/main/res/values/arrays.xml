@@ -4438,6 +4438,12 @@
         <item>anc_cycle</item>
     </string-array>
 
+    <string-array name="oppo_touch_anc_cycle_modes_values">
+        <item>off</item>
+        <item>on</item>
+        <item>transparency</item>
+    </string-array>
+
     <string-array name="cmf_buds_touch_tap_names">
         <item>@string/sony_button_mode_off</item>
         <item>@string/pref_media_playpause</item>

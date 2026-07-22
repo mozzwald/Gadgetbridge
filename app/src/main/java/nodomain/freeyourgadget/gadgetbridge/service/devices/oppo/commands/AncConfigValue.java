@@ -20,54 +20,81 @@ import java.lang.Iterable;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import androidx.annotation.Nullable;
+import androidx.annotation.NonNull;
+import androidx.annotation.StringRes;
 
-public enum AncConfigValue {
-    OFF(0x01, "0", null),
-    TRANSPARENCY(0x02, "2", null),
-    ON(0x08, "1", new byte[] { 0x04, 0x10, 0x20 });
+import nodomain.freeyourgadget.gadgetbridge.R;
+import nodomain.freeyourgadget.gadgetbridge.activities.devicesettings.dsl.LabeledEntry;
+
+public enum AncConfigValue implements LabeledEntry {
+    OFF(0x01, R.string.off),
+    TRANSPARENCY(0x02, R.string.prefs_active_noise_cancelling_transparency),
+    ON(0x08, R.string.prefs_active_noise_cancelling),
     ;
 
     private final int code;
-    private final String prefId;
-    @Nullable
-    private final byte[] mirrors;
+    private final int label;
 
-    AncConfigValue(final int code, final String prefId, final byte[] mirrors) {
+    AncConfigValue(final int code, @StringRes final int label) {
         this.code = code;
-        this.prefId = prefId;
-        this.mirrors = mirrors;
+        this.label = label;
+    }
+
+    @Override
+    @StringRes
+    public int getLabel() {
+        return label;
     }
 
     public int getCode() {
         return code;
     }
 
+    public String getPreference() {
+        return this.name().toLowerCase();
+    }
+
+    public static Set<String> toPreferences(final EnumSet<AncConfigValue> values) {
+        return values.stream()
+                .map(e -> e.name().toLowerCase())
+                .collect(Collectors.toSet());
+
+    }
+
     @Nullable
     public static AncConfigValue fromCode(final int code) {
         for (final AncConfigValue param : AncConfigValue.values()) {
-            if (param.matches(code)) {
+            if (param.getCode() == code) {
                 return param;
             }
         }
 
         return null;
-    }
-
-    public String getPrefId() {
-        return prefId;
     }
 
     @Nullable
-    public static AncConfigValue fromPrefId(final String prefId) {
+    public static AncConfigValue fromPreference(final String value) {
         for (final AncConfigValue param : AncConfigValue.values()) {
-            if (prefId.equals(param.prefId)) {
+            if (param.name().equalsIgnoreCase(value)) {
                 return param;
             }
         }
 
         return null;
+    }
+
+    public static EnumSet<AncConfigValue> fromPreferences(@NonNull Set<String> values) {
+        EnumSet<AncConfigValue> result = EnumSet.noneOf(AncConfigValue.class);
+        for (String value : values) {
+            AncConfigValue mode = fromPreference(value);
+            if (mode != null) {
+                result.add(mode);
+            }
+        }
+        return result;
     }
 
     public static int toMask(Iterable<AncConfigValue> modes) {
@@ -87,36 +114,5 @@ public enum AncConfigValue {
         }
 
         return modes;
-    }
-
-    public static Set<String> toPrefIds(Iterable<AncConfigValue> modes) {
-        Set<String> prefIds = new HashSet<>();
-        for (AncConfigValue mode : modes) {
-            prefIds.add(mode.getPrefId());
-        }
-        return prefIds;
-    }
-
-    public static EnumSet<AncConfigValue> fromPrefIds(Iterable<String> prefIds) {
-        EnumSet<AncConfigValue> modes = EnumSet.noneOf(AncConfigValue.class);
-        for (String prefId : prefIds) {
-            AncConfigValue mode = fromPrefId(prefId);
-            if (mode != null) {
-                modes.add(mode);
-            }
-        }
-        return modes;
-    }
-
-    private boolean matches(int code) {
-        if ((this.code & 0xFF) == (code & 0xFF))
-            return true;
-        if (mirrors != null) {
-            for (byte m : mirrors) {
-                if ((m & 0xFF) == (code & 0xFF))
-                    return true;
-            }
-        }
-        return false;
     }
 }

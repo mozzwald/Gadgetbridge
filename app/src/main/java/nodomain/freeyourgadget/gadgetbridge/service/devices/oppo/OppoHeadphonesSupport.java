@@ -74,7 +74,7 @@ import nodomain.freeyourgadget.gadgetbridge.activities.multipoint.MultipointPair
 
 public class OppoHeadphonesSupport extends AbstractHeadphoneBTBRDeviceSupport {
     private static final Logger LOG = LoggerFactory.getLogger(OppoHeadphonesSupport.class);
-    private static final int MAX_MTU = 512;
+    private static final int MAX_MTU = 2048;
     private static final UUID UUID_SERVICE_STANDARD = UUID.fromString("00001101-0000-1000-8000-00805f9b34fb");
     private static final UUID UUID_SERVICE_OPPO = UUID.fromString("0000079a-d102-11e1-9b23-00025b00a5a5");
     public static final byte CMD_PREAMBLE = (byte) 0xAA;
@@ -137,12 +137,6 @@ public class OppoHeadphonesSupport extends AbstractHeadphoneBTBRDeviceSupport {
 
     @Override
     public void onSocketRead(final byte[] data) {
-        if (packetBuffer.remaining() < data.length) {
-            LOG.warn("Packet buffer overflow, resetting. remaining={}, incoming={}",
-                    packetBuffer.remaining(), data.length);
-            packetBuffer.clear();
-        }
-
         packetBuffer.put(data);
         packetBuffer.flip();
 

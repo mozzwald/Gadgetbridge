@@ -21,16 +21,12 @@ import android.content.Context;
 
 import java.util.List;
 
-import nodomain.freeyourgadget.gadgetbridge.deviceevents.GBDeviceEvent;
-
 public abstract class AbstractInfo {
     protected final Context context;
 
     public AbstractInfo(@NonNull final Context context) {
         this.context = context;
     }
-
-    public abstract List<GBDeviceEvent> decode(@NonNull final byte[] payload);
 
     protected Context getContext() {
         return context;

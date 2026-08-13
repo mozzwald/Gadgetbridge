@@ -40,6 +40,7 @@ import nodomain.freeyourgadget.gadgetbridge.deviceevents.GBDeviceEventUpdatePref
 import nodomain.freeyourgadget.gadgetbridge.deviceevents.GBDeviceEventVersionInfo;
 import nodomain.freeyourgadget.gadgetbridge.devices.nothing.AbstractEarCoordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.nothing.NothingEqualizer;
+import nodomain.freeyourgadget.gadgetbridge.devices.nothing.prefs.NothingAudioMode;
 import nodomain.freeyourgadget.gadgetbridge.impl.GBDevice;
 import nodomain.freeyourgadget.gadgetbridge.model.BatteryState;
 import nodomain.freeyourgadget.gadgetbridge.service.AbstractHeadphoneBTBRDeviceSupport;
@@ -146,7 +147,7 @@ public class Ear1Support extends AbstractHeadphoneBTBRDeviceSupport {
                 // response: 55 20 01 04 70 00 00 00
                 break;
             case DeviceSettingsPreferenceConst.PREF_NOTHING_EAR1_AUDIOMODE:
-                sendCommand("set audio mode", nothingProtocol.encodeAudioMode(prefs.getString(DeviceSettingsPreferenceConst.PREF_NOTHING_EAR1_AUDIOMODE, "off")));
+                sendCommand("set audio mode", nothingProtocol.encodeAudioMode(prefs));
                 // response: 55 20 01 0F 70 00 00 00
                 break;
             case DeviceSettingsPreferenceConst.PREF_HEADPHONES_LOW_LATENCY:
@@ -243,36 +244,6 @@ public class Ear1Support extends AbstractHeadphoneBTBRDeviceSupport {
         private static final byte battery_earphone_left = 0x02;
         private static final byte battery_earphone_right = 0x03;
         private static final byte battery_case = 0x04;
-
-        private enum NothingAudioMode {
-            anc(0x01),
-            ancmedium(0x02),
-            anclight(0x03),
-            ancadaptive(0x04),
-            off(0x05),
-            transparency(0x07),
-            ;
-
-            private final int bitmask;
-
-            NothingAudioMode(int bitmask) {
-                this.bitmask = bitmask;
-            }
-
-            public int getBitmask() {
-                return bitmask;
-            }
-
-            public static NothingAudioMode fromBitmask(int bitmask) {
-                for (NothingAudioMode flag : values()) {
-                    if (flag.bitmask == bitmask) {
-                        return flag;
-                    }
-                }
-                throw new IllegalArgumentException("Unknown NothingAudioMode: 0x" +
-                        Integer.toHexString(bitmask));
-            }
-        }
 
         public GBDeviceEvent[] decodeResponse(byte[] responseData) {
             List<GBDeviceEvent> devEvts = new ArrayList<>();
@@ -441,9 +412,9 @@ public class Ear1Support extends AbstractHeadphoneBTBRDeviceSupport {
 
             if (payload.length >= 3 && payload[0] == 0x01 && payload[2] == 0x00) {
                 try {
-                    NothingAudioMode mode = NothingAudioMode.fromBitmask(payload[1]);
+                    NothingAudioMode mode = NothingAudioMode.fromCode(payload[1]);
                     LOG.info("Audio mode: " + mode.name());
-                    preferencesEvent.withPreference(DeviceSettingsPreferenceConst.PREF_NOTHING_EAR1_AUDIOMODE, mode.name());
+                    preferencesEvent.withPreferences(mode.toPreferences());
                 } catch (IllegalArgumentException e) {
                     LOG.warn("Unknown audio mode. Payload: " + hexdump(payload));
                 }
@@ -558,10 +529,10 @@ public class Ear1Support extends AbstractHeadphoneBTBRDeviceSupport {
             return encodeMessage((short) 0x120, spatial_audio, new byte[]{enabled});
         }
 
-        byte[] encodeAudioMode(String desired) {
-            int modeBitmask = NothingAudioMode.valueOf("off").getBitmask();
+        byte[] encodeAudioMode(SharedPreferences desired) {
+            int modeBitmask = NothingAudioMode.OFF.getCode();
             try {
-                modeBitmask = NothingAudioMode.valueOf(desired).getBitmask();
+                modeBitmask = NothingAudioMode.fromPreferences(desired).getCode();
             } catch (IllegalArgumentException e) {
                 LOG.warn("Illegal audio mode requested: {} , using default", desired);
             }

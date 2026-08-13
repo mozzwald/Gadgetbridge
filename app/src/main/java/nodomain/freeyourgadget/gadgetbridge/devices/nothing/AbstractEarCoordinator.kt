@@ -17,11 +17,15 @@
 package nodomain.freeyourgadget.gadgetbridge.devices.nothing
 
 import nodomain.freeyourgadget.gadgetbridge.R
-import nodomain.freeyourgadget.gadgetbridge.activities.devicesettings.DeviceSpecificSettings
+import nodomain.freeyourgadget.gadgetbridge.activities.devicesettings.DeviceSettingsPreferenceConst
 import nodomain.freeyourgadget.gadgetbridge.activities.devicesettings.DeviceSpecificSettingsCustomizer
 import nodomain.freeyourgadget.gadgetbridge.activities.devicesettings.DeviceSpecificSettingsScreen
+import nodomain.freeyourgadget.gadgetbridge.activities.devicesettings.dsl.DeviceSettingsSpec
+import nodomain.freeyourgadget.gadgetbridge.activities.devicesettings.dsl.components.enumList
+import nodomain.freeyourgadget.gadgetbridge.activities.devicesettings.dsl.deviceSettings
 import nodomain.freeyourgadget.gadgetbridge.devices.AbstractBLClassicDeviceCoordinator
 import nodomain.freeyourgadget.gadgetbridge.devices.DeviceCoordinator
+import nodomain.freeyourgadget.gadgetbridge.devices.nothing.prefs.NothingAudioMode
 import nodomain.freeyourgadget.gadgetbridge.impl.GBDevice
 import nodomain.freeyourgadget.gadgetbridge.model.BatteryConfig
 import nodomain.freeyourgadget.gadgetbridge.service.DeviceSupport
@@ -55,33 +59,66 @@ abstract class AbstractEarCoordinator : AbstractBLClassicDeviceCoordinator() {
         return Ear1Support::class.java
     }
 
-    override fun getDeviceSpecificSettings(device: GBDevice): DeviceSpecificSettings? {
-        val deviceSpecificSettings = DeviceSpecificSettings()
-        val audio = deviceSpecificSettings.addRootScreen(DeviceSpecificSettingsScreen.AUDIO)
-        audio.add(R.xml.devicesettings_nothing_ear1)
-        if (!this.equalizerPresets!!.isEmpty()) {
-            audio.add(R.xml.devicesettings_nothing_equalizer)
+    override fun getDeviceSettings(device: GBDevice): DeviceSettingsSpec {
+
+        //still missing from below
+//        if (!this.equalizerPresets!!.isEmpty()) {
+//            audio.add(R.xml.devicesettings_nothing_equalizer)
+//        }
+//        if (supportsUltraBass()) {
+//            audio.add(R.xml.devicesettings_nothing_ultra_bass)
+//        }
+//        if (supportsTouchOptions()) {
+//            val touchOptions =
+//                deviceSpecificSettings.addRootScreen(DeviceSpecificSettingsScreen.TOUCH_OPTIONS)
+//            touchOptions.add(R.xml.devicesettings_cmf_buds_touch_options)
+//        }
+//        if (supportsSpatialAudio()) {
+//            audio.add(R.xml.devicesettings_nothing_spatial_audio)
+//        }
+
+        return deviceSettings {
+            screen(
+                key ="pref_screen_audio",
+                title = R.string.pref_header_audio,
+                icon =R.drawable.ic_music_note
+            ) {
+                if(supportsInEarDetection()) {
+                    switchSetting(
+                        key = "pref_nothing_inear_detection",
+                        title = R.string.nothing_prefs_inear_title,
+                        summary = R.string.nothing_prefs_inear_summary,
+                        icon = R.drawable.ic_autoplay,
+                        defaultValue = false,
+                    )
+                }
+                enumList<NothingAudioMode>(
+                    key = DeviceSettingsPreferenceConst.PREF_NOTHING_EAR1_AUDIOMODE,
+                    title = R.string.nothing_prefs_audiomode_title,
+                    icon = R.drawable.ic_auto_awesome,
+                    defaultValue = NothingAudioMode.OFF,
+                    filter =  { it !in setOfNotNull(
+                        NothingAudioMode.ANCLIGHT.takeUnless { supportsLightAnc() },
+                        NothingAudioMode.ANCMEDIUM.takeUnless { supportsMediumAnc() },
+                        NothingAudioMode.ANCADAPTIVE.takeUnless { supportsAdaptiveAnc() },
+                        NothingAudioMode.TRANSPARENCY.takeUnless { supportsTransparency() }
+                    ) }
+                )
+
+            }
+            xmlScreen(
+                DeviceSpecificSettingsScreen.CALLS_AND_NOTIFICATIONS,
+                R.xml.devicesettings_headphones,
+                connectedOnly = false,
+            )
+            if (supportsLowLatency()){
+                xmlScreen(
+                    DeviceSpecificSettingsScreen.CONNECTION,
+                    R.xml.devicesettings_headphones_low_latency,
+                    connectedOnly = false,
+                )
+            }
         }
-        if (supportsUltraBass()) {
-            audio.add(R.xml.devicesettings_nothing_ultra_bass)
-        }
-        if (supportsTouchOptions()) {
-            val touchOptions =
-                deviceSpecificSettings.addRootScreen(DeviceSpecificSettingsScreen.TOUCH_OPTIONS)
-            touchOptions.add(R.xml.devicesettings_cmf_buds_touch_options)
-        }
-        if (supportsSpatialAudio()) {
-            audio.add(R.xml.devicesettings_nothing_spatial_audio)
-        }
-        if (supportsLowLatency()) {
-            val connection =
-                deviceSpecificSettings.addRootScreen(DeviceSpecificSettingsScreen.CONNECTION)
-            connection.add(R.xml.devicesettings_headphones_low_latency)
-        }
-        val callsAndNotif =
-            deviceSpecificSettings.addRootScreen(DeviceSpecificSettingsScreen.CALLS_AND_NOTIFICATIONS)
-        callsAndNotif.add(R.xml.devicesettings_headphones)
-        return deviceSpecificSettings
     }
 
     override fun getDefaultIconResource(): Int {

@@ -54,43 +54,6 @@ public class EarSettingsCustomizer implements DeviceSpecificSettingsCustomizer {
     public void customizeSettings(final DeviceSpecificSettingsHandler handler, final Prefs prefs, final String rootKey) {
         final AbstractEarCoordinator earCoordinator = (AbstractEarCoordinator) handler.getDevice().getDeviceCoordinator();
 
-        if (!earCoordinator.supportsInEarDetection()) {
-            final Preference inEarPreference = handler.findPreference(DeviceSettingsPreferenceConst.PREF_NOTHING_EAR1_INEAR);
-            if (inEarPreference != null) {
-                inEarPreference.setVisible(false);
-            }
-        }
-
-        // Remove unsupported anc modes from the preference
-        final Preference audioModePref = handler.findPreference(DeviceSettingsPreferenceConst.PREF_NOTHING_EAR1_AUDIOMODE);
-        if (audioModePref != null) {
-            final CharSequence[] originalEntries = ((ListPreference) audioModePref).getEntries();
-            final CharSequence[] originalEntryValues = ((ListPreference) audioModePref).getEntryValues();
-
-            final List<CharSequence> entries = new ArrayList<>();
-            final List<CharSequence> entryValues = new ArrayList<>();
-
-            for (int i = 0; i < originalEntries.length; i++) {
-                if ("anclight".equals(originalEntryValues[i].toString()) && !earCoordinator.supportsLightAnc()) {
-                    continue;
-                }
-                if ("ancmedium".equals(originalEntryValues[i].toString()) && !earCoordinator.supportsMediumAnc()) {
-                    continue;
-                }
-                if ("ancadaptive".equals(originalEntryValues[i].toString()) && !earCoordinator.supportsAdaptiveAnc()) {
-                    continue;
-                }
-                if ("transparency".equals(originalEntryValues[i].toString()) && !earCoordinator.supportsTransparency()) {
-                    continue;
-                }
-                entries.add(originalEntries[i]);
-                entryValues.add(originalEntryValues[i]);
-            }
-
-            ((ListPreference) audioModePref).setEntries(entries.toArray(new CharSequence[0]));
-            ((ListPreference) audioModePref).setEntryValues(entryValues.toArray(new CharSequence[0]));
-        }
-
         final Preference equalizerPref = handler.findPreference(DeviceSettingsPreferenceConst.PREF_HEADPHONES_EQUALIZER);
         if (equalizerPref instanceof ListPreference listPreference) {
             final List<NothingEqualizer> supportedPresets = earCoordinator.getEqualizerPresets();

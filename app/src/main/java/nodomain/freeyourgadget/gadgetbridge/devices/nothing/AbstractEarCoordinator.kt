@@ -136,69 +136,34 @@ abstract class AbstractEarCoordinator : AbstractBLClassicDeviceCoordinator() {
                     connectedOnly = false,
                 )
             }
-            if (supportsTouchOptions()) {
+            if (touchGestures.isNotEmpty()) {
                 screen(
                     key = "pref_screen_touch_options",
                     title = R.string.prefs_galaxy_touch_options,
                     icon = R.drawable.ic_touch
                 ) {
-                    category(
-                        key = "oppo_touch_header_left",
-                        title = R.string.left_earbud,
-                    ) {
-                        enumList<NothingTapAction>(
-                            key = NothingBudsPreferences.PREF_CMF_BUDS_TOUCH__LEFT__TAP_2,
-                            title = R.string.double_tap,
-                            icon = R.drawable.ic_filter_2,
-                            defaultValue = NothingTapAction.OFF,
+                    Side.entries.forEach { side ->
+                        category(
+                            key = side.key,
+                            title = side.title,
                         )
-                        enumList<NothingTapAction>(
-                            key = NothingBudsPreferences.PREF_CMF_BUDS_TOUCH__LEFT__TAP_3,
-                            title = R.string.triple_tap,
-                            icon = R.drawable.ic_filter_3,
-                            defaultValue = NothingTapAction.OFF,
-                        )
-                        enumList<NothingTapAction>(
-                            key = NothingBudsPreferences.PREF_CMF_BUDS_TOUCH__LEFT__TAP_1_HOLD,
-                            title = R.string.tap_and_hold,
-                            icon = R.drawable.ic_horizontal_rule,
-                            defaultValue = NothingTapAction.OFF,
-                        )
-                        enumList<NothingTapAction>(
-                            key = NothingBudsPreferences.PREF_CMF_BUDS_TOUCH__LEFT__TAP_2_HOLD,
-                            title = R.string.double_tap_and_hold,
-                            icon = R.drawable.ic_double_tap_hold,
-                            defaultValue = NothingTapAction.OFF,
-                        )
-                    }
-                    category(
-                        key = "oppo_touch_header_right",
-                        title = R.string.right_earbud,
-                    ) {
-                        enumList<NothingTapAction>(
-                            key = NothingBudsPreferences.PREF_CMF_BUDS_TOUCH__RIGHT__TAP_2,
-                            title = R.string.double_tap,
-                            icon = R.drawable.ic_filter_2,
-                            defaultValue = NothingTapAction.OFF,
-                        )
-                        enumList<NothingTapAction>(
-                            key = NothingBudsPreferences.PREF_CMF_BUDS_TOUCH__RIGHT__TAP_3,
-                            title = R.string.triple_tap,
-                            icon = R.drawable.ic_filter_3,
-                            defaultValue = NothingTapAction.OFF,
-                        )
-                        enumList<NothingTapAction>(
-                            key = NothingBudsPreferences.PREF_CMF_BUDS_TOUCH__RIGHT__TAP_1_HOLD,
-                            title = R.string.tap_and_hold,
-                            icon = R.drawable.ic_horizontal_rule,
-                            defaultValue = NothingTapAction.OFF,
-                        )
-                        enumList<NothingTapAction>(
-                            key = NothingBudsPreferences.PREF_CMF_BUDS_TOUCH__RIGHT__TAP_2_HOLD,
-                            title = R.string.double_tap_and_hold,
-                            icon = R.drawable.ic_double_tap_hold,
-                            defaultValue = NothingTapAction.OFF,
-                        )
+                        {
+                            touchGestures.filter { it.side == side }
+                                .forEach { gesture ->
+                                    val meta = gesture.type.meta()
+                                    enumList<NothingTapAction>(
+                                        key = gesture.key,
+                                        title = meta.title,
+                                        icon = meta.icon,
+                                        defaultValue = NothingTapAction.OFF,
+                                        filter = {
+                                            allowedActionsFor(gesture).isEmpty() || it in allowedActionsFor(
+                                                gesture
+                                            )
+                                        },
+                                    )
+                                }
+                        }
                     }
                 }
             }
@@ -232,11 +197,114 @@ abstract class AbstractEarCoordinator : AbstractBLClassicDeviceCoordinator() {
         return false
     }
 
-    open fun supportsTouchOptions(): Boolean {
-        return false
-    }
+    /**
+     * Returns the {@link TapGesture} values supported by this device.
+     * <p>
+     * Only gestures present in the returned list are exposed as configurable options for
+     * this device; any {@link TapGesture} not included here is considered unsupported and
+     * is filtered out before being presented to the user.
+     *
+     * @return the list of tap gestures supported by this device
+     */
+    open val touchGestures: List<TapGesture> get() = emptyList()
+
+    /**
+     * Returns the list of {@link NothingTapAction} values that are valid for the given
+     * {@link TapGesture} on this device.
+     * <p>
+     * Not every device supports the full range of tap actions for every gesture: depending
+     * on hardware capabilities or firmware limitations, some combinations of side and tap
+     * type may only allow a restricted subset of actions. Subclasses should override this
+     * method to declare those restrictions; the base implementation imposes no restriction
+     * and returns every available action.
+     *
+     * @param gesture the gesture (side + tap type) for which allowed actions are requested
+     * @return the list of actions allowed for {@code gesture} on this device; defaults to
+     *         all {@link NothingTapAction} values when no restriction applies
+     */
+    open fun allowedActionsFor(gesture: TapGesture): List<NothingTapAction> =
+        NothingTapAction.entries
+
 
     open fun supportsSpatialAudio(): Boolean {
         return false
+    }
+
+    //helpers for the DSL above
+
+    enum class Side(val key: String, val title: Int) {
+        LEFT("oppo_touch_header_left", R.string.left_earbud),
+        RIGHT("oppo_touch_header_right", R.string.right_earbud),
+    }
+
+    data class NothingTapTypeMeta(val title: Int, val icon: Int)
+
+    fun NothingTapAction.NothingTapType.meta(): NothingTapTypeMeta = when (this) {
+        NothingTapAction.NothingTapType.TAP_2 -> NothingTapTypeMeta(
+            R.string.double_tap,
+            R.drawable.ic_filter_2
+        )
+
+        NothingTapAction.NothingTapType.TAP_3 -> NothingTapTypeMeta(
+            R.string.triple_tap,
+            R.drawable.ic_filter_3
+        )
+
+        NothingTapAction.NothingTapType.TAP_1_HOLD -> NothingTapTypeMeta(
+            R.string.tap_and_hold,
+            R.drawable.ic_horizontal_rule
+        )
+
+        NothingTapAction.NothingTapType.TAP_2_HOLD -> NothingTapTypeMeta(
+            R.string.double_tap_and_hold,
+            R.drawable.ic_double_tap_hold
+        )
+    }
+
+    enum class TapGesture(
+        val side: Side,
+        val type: NothingTapAction.NothingTapType,
+        val key: String
+    ) {
+        LEFT_TAP_2(
+            Side.LEFT,
+            NothingTapAction.NothingTapType.TAP_2,
+            NothingBudsPreferences.PREF_CMF_BUDS_TOUCH__LEFT__TAP_2
+        ),
+        LEFT_TAP_3(
+            Side.LEFT,
+            NothingTapAction.NothingTapType.TAP_3,
+            NothingBudsPreferences.PREF_CMF_BUDS_TOUCH__LEFT__TAP_3
+        ),
+        LEFT_TAP_1_HOLD(
+            Side.LEFT,
+            NothingTapAction.NothingTapType.TAP_1_HOLD,
+            NothingBudsPreferences.PREF_CMF_BUDS_TOUCH__LEFT__TAP_1_HOLD
+        ),
+        LEFT_TAP_2_HOLD(
+            Side.LEFT,
+            NothingTapAction.NothingTapType.TAP_2_HOLD,
+            NothingBudsPreferences.PREF_CMF_BUDS_TOUCH__LEFT__TAP_2_HOLD
+        ),
+        RIGHT_TAP_2(
+            Side.RIGHT,
+            NothingTapAction.NothingTapType.TAP_2,
+            NothingBudsPreferences.PREF_CMF_BUDS_TOUCH__RIGHT__TAP_2
+        ),
+        RIGHT_TAP_3(
+            Side.RIGHT,
+            NothingTapAction.NothingTapType.TAP_3,
+            NothingBudsPreferences.PREF_CMF_BUDS_TOUCH__RIGHT__TAP_3
+        ),
+        RIGHT_TAP_1_HOLD(
+            Side.RIGHT,
+            NothingTapAction.NothingTapType.TAP_1_HOLD,
+            NothingBudsPreferences.PREF_CMF_BUDS_TOUCH__RIGHT__TAP_1_HOLD
+        ),
+        RIGHT_TAP_2_HOLD(
+            Side.RIGHT,
+            NothingTapAction.NothingTapType.TAP_2_HOLD,
+            NothingBudsPreferences.PREF_CMF_BUDS_TOUCH__RIGHT__TAP_2_HOLD
+        ),
     }
 }

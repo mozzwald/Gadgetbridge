@@ -16,6 +16,8 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.devices.nothing;
 
+import androidx.annotation.NonNull;
+
 import java.util.Arrays;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -70,8 +72,12 @@ public class CmfBuds2PlusCoordinator extends AbstractEarCoordinator {
     @Override
     public boolean supportsLowLatency() { return true; }
 
+    @NonNull
     @Override
-    public boolean supportsTouchOptions() { return true; }
+    public List<TapGesture> getTouchGestures() {
+        return TapGesture.getEntries();
+    }
+
     @Override
     public boolean supportsSpatialAudio() { return true; }
 

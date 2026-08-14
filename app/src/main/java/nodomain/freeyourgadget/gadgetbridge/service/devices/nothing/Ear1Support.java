@@ -90,7 +90,7 @@ public class Ear1Support extends AbstractHeadphoneBTBRDeviceSupport {
         if (getCoordinator().supportsLowLatency()) {
             sendCommand(builder, nothingProtocol.encodeLowLatencyReq());
         }
-        if (getCoordinator().supportsTouchOptions()) {
+        if (!getCoordinator().getTouchGestures().isEmpty()) {
             sendCommand(builder, nothingProtocol.encodeTouchOptionsRequest());
         }
         if (getCoordinator().supportsSpatialAudio()) {

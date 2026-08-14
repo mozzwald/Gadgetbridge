@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 import androidx.annotation.StringRes;
 
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 import nodomain.freeyourgadget.gadgetbridge.R;
@@ -41,7 +42,7 @@ public enum NothingEqualizer implements LabeledEntry {
     }
 
     public static NothingEqualizer fromPreferences(final SharedPreferences prefs) {
-        return NothingEqualizer.valueOf(prefs.getString(DeviceSettingsPreferenceConst.PREF_HEADPHONES_EQUALIZER, NothingEqualizer.DIRAC.name()));
+        return NothingEqualizer.valueOf(prefs.getString(DeviceSettingsPreferenceConst.PREF_HEADPHONES_EQUALIZER, NothingEqualizer.DIRAC.name().toUpperCase(Locale.getDefault())));
     }
 
     @Override
@@ -55,7 +56,7 @@ public enum NothingEqualizer implements LabeledEntry {
 
     public Map<String, Object> toPreferences() {
         return new HashMap<>() {{
-            put(DeviceSettingsPreferenceConst.PREF_HEADPHONES_EQUALIZER, name());
+            put(DeviceSettingsPreferenceConst.PREF_HEADPHONES_EQUALIZER, name().toLowerCase(Locale.getDefault()));
         }};
     }
 

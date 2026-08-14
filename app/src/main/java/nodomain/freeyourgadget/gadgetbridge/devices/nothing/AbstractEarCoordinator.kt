@@ -77,21 +77,18 @@ abstract class AbstractEarCoordinator : AbstractBLClassicDeviceCoordinator() {
                         defaultValue = false,
                     )
                 }
-                enumList<NothingAudioMode>(
-                    key = DeviceSettingsPreferenceConst.PREF_NOTHING_EAR1_AUDIOMODE,
-                    title = R.string.nothing_prefs_audiomode_title,
-                    icon = R.drawable.ic_auto_awesome,
-                    defaultValue = NothingAudioMode.OFF,
-                    filter = {
-                        it !in setOfNotNull(
-                            NothingAudioMode.ANCLIGHT.takeUnless { supportsLightAnc() },
-                            NothingAudioMode.ANCMEDIUM.takeUnless { supportsMediumAnc() },
-                            NothingAudioMode.ANCADAPTIVE.takeUnless { supportsAdaptiveAnc() },
-                            NothingAudioMode.TRANSPARENCY.takeUnless { supportsTransparency() }
-                        )
-                    }
-                )
-                if (!equalizerPresets!!.isEmpty()) {
+                if (audioModes.isNotEmpty()) {
+                    enumList<NothingAudioMode>(
+                        key = DeviceSettingsPreferenceConst.PREF_NOTHING_EAR1_AUDIOMODE,
+                        title = R.string.nothing_prefs_audiomode_title,
+                        icon = R.drawable.ic_auto_awesome,
+                        defaultValue = NothingAudioMode.OFF,
+                        filter = {
+                            audioModes.contains(it)
+                        }
+                    )
+                }
+                if (equalizerPresets.isNotEmpty()) {
                     enumList<NothingEqualizer>(
                         key = DeviceSettingsPreferenceConst.PREF_HEADPHONES_EQUALIZER,
                         title = R.string.prefs_equalizer_preset,
@@ -218,20 +215,18 @@ abstract class AbstractEarCoordinator : AbstractBLClassicDeviceCoordinator() {
         return true
     }
 
-    abstract fun supportsLightAnc(): Boolean
-
-    abstract fun supportsTransparency(): Boolean
-
-    abstract fun supportsAdaptiveAnc(): Boolean
-
-    abstract fun supportsMediumAnc(): Boolean
-
     open fun supportsLowLatency(): Boolean {
         return false
     }
 
-    open val equalizerPresets: MutableList<NothingEqualizer?>?
-        get() = mutableListOf<NothingEqualizer?>()
+    open val audioModes: List<NothingAudioMode>
+        get() = listOf(
+            NothingAudioMode.ANC,
+            NothingAudioMode.OFF
+        )
+
+    open val equalizerPresets: List<NothingEqualizer>
+        get() = emptyList()
 
     open fun supportsUltraBass(): Boolean {
         return false

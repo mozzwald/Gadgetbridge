@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 import nodomain.freeyourgadget.gadgetbridge.R;
+import nodomain.freeyourgadget.gadgetbridge.devices.nothing.prefs.NothingAudioMode;
 import nodomain.freeyourgadget.gadgetbridge.devices.nothing.prefs.NothingEqualizer;
 
 public class CmfBuds2aCoordinator extends AbstractEarCoordinator {
@@ -49,24 +50,14 @@ public class CmfBuds2aCoordinator extends AbstractEarCoordinator {
         return false;
     }
 
+    @NonNull
     @Override
-    public boolean supportsLightAnc() {
-        return false;
-    }
-
-    @Override
-    public boolean supportsTransparency() {
-        return true;
-    }
-
-    @Override
-    public boolean supportsMediumAnc() {
-        return false;
-    }
-
-    @Override
-    public boolean supportsAdaptiveAnc() {
-        return false;
+    public List<NothingAudioMode> getAudioModes() {
+        return Arrays.asList(
+                NothingAudioMode.ANC,
+                NothingAudioMode.TRANSPARENCY,
+                NothingAudioMode.OFF
+        );
     }
 
     @Override
@@ -74,6 +65,7 @@ public class CmfBuds2aCoordinator extends AbstractEarCoordinator {
         return true;
     }
 
+    @NonNull
     @Override
     public List<NothingEqualizer> getEqualizerPresets() {
         return Arrays.asList(

@@ -17,9 +17,13 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.devices.nothing;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.regex.Pattern;
 
 import nodomain.freeyourgadget.gadgetbridge.R;
+import nodomain.freeyourgadget.gadgetbridge.devices.nothing.prefs.NothingAudioMode;
+import nodomain.freeyourgadget.gadgetbridge.devices.nothing.prefs.NothingEqualizer;
 
 public class Ear1Coordinator extends AbstractEarCoordinator {
     @Override
@@ -37,18 +41,14 @@ public class Ear1Coordinator extends AbstractEarCoordinator {
         return false;
     }
 
+    @NonNull
     @Override
-    public boolean supportsLightAnc() {
-        return true;
+    public List<NothingAudioMode> getAudioModes() {
+        return Arrays.asList(
+                NothingAudioMode.ANC,
+                NothingAudioMode.ANCLIGHT,
+                NothingAudioMode.TRANSPARENCY,
+                NothingAudioMode.OFF
+        );
     }
-
-    @Override
-    public boolean supportsTransparency() {
-        return true;
-    }
-    @Override
-    public boolean supportsMediumAnc() { return false; }
-
-    @Override
-    public boolean supportsAdaptiveAnc() { return false; }
 }

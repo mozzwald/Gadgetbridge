@@ -18,7 +18,6 @@ package nodomain.freeyourgadget.gadgetbridge.devices.nothing
 
 import nodomain.freeyourgadget.gadgetbridge.R
 import nodomain.freeyourgadget.gadgetbridge.activities.devicesettings.DeviceSettingsPreferenceConst
-import nodomain.freeyourgadget.gadgetbridge.activities.devicesettings.DeviceSpecificSettingsCustomizer
 import nodomain.freeyourgadget.gadgetbridge.activities.devicesettings.DeviceSpecificSettingsScreen
 import nodomain.freeyourgadget.gadgetbridge.activities.devicesettings.dsl.DeviceSettingsSpec
 import nodomain.freeyourgadget.gadgetbridge.activities.devicesettings.dsl.components.enumList
@@ -27,10 +26,12 @@ import nodomain.freeyourgadget.gadgetbridge.devices.AbstractBLClassicDeviceCoord
 import nodomain.freeyourgadget.gadgetbridge.devices.DeviceCoordinator
 import nodomain.freeyourgadget.gadgetbridge.devices.nothing.prefs.NothingAudioMode
 import nodomain.freeyourgadget.gadgetbridge.devices.nothing.prefs.NothingEqualizer
+import nodomain.freeyourgadget.gadgetbridge.devices.nothing.prefs.NothingTapAction
 import nodomain.freeyourgadget.gadgetbridge.impl.GBDevice
 import nodomain.freeyourgadget.gadgetbridge.model.BatteryConfig
 import nodomain.freeyourgadget.gadgetbridge.service.DeviceSupport
 import nodomain.freeyourgadget.gadgetbridge.service.devices.nothing.Ear1Support
+import nodomain.freeyourgadget.gadgetbridge.service.devices.nothing.NothingBudsPreferences
 
 abstract class AbstractEarCoordinator : AbstractBLClassicDeviceCoordinator() {
     override fun getManufacturer(): String {
@@ -61,22 +62,13 @@ abstract class AbstractEarCoordinator : AbstractBLClassicDeviceCoordinator() {
     }
 
     override fun getDeviceSettings(device: GBDevice): DeviceSettingsSpec {
-
-        //still missing from below
-//        if (supportsTouchOptions()) {
-//            val touchOptions =
-//                deviceSpecificSettings.addRootScreen(DeviceSpecificSettingsScreen.TOUCH_OPTIONS)
-//            touchOptions.add(R.xml.devicesettings_cmf_buds_touch_options)
-//        }
-
-
         return deviceSettings {
             screen(
-                key ="pref_screen_audio",
+                key = "pref_screen_audio",
                 title = R.string.pref_header_audio,
-                icon =R.drawable.ic_music_note
+                icon = R.drawable.ic_music_note
             ) {
-                if(supportsInEarDetection()) {
+                if (supportsInEarDetection()) {
                     switchSetting(
                         key = "pref_nothing_inear_detection",
                         title = R.string.nothing_prefs_inear_title,
@@ -90,12 +82,14 @@ abstract class AbstractEarCoordinator : AbstractBLClassicDeviceCoordinator() {
                     title = R.string.nothing_prefs_audiomode_title,
                     icon = R.drawable.ic_auto_awesome,
                     defaultValue = NothingAudioMode.OFF,
-                    filter =  { it !in setOfNotNull(
-                        NothingAudioMode.ANCLIGHT.takeUnless { supportsLightAnc() },
-                        NothingAudioMode.ANCMEDIUM.takeUnless { supportsMediumAnc() },
-                        NothingAudioMode.ANCADAPTIVE.takeUnless { supportsAdaptiveAnc() },
-                        NothingAudioMode.TRANSPARENCY.takeUnless { supportsTransparency() }
-                    ) }
+                    filter = {
+                        it !in setOfNotNull(
+                            NothingAudioMode.ANCLIGHT.takeUnless { supportsLightAnc() },
+                            NothingAudioMode.ANCMEDIUM.takeUnless { supportsMediumAnc() },
+                            NothingAudioMode.ANCADAPTIVE.takeUnless { supportsAdaptiveAnc() },
+                            NothingAudioMode.TRANSPARENCY.takeUnless { supportsTransparency() }
+                        )
+                    }
                 )
                 if (!equalizerPresets!!.isEmpty()) {
                     enumList<NothingEqualizer>(
@@ -138,22 +132,84 @@ abstract class AbstractEarCoordinator : AbstractBLClassicDeviceCoordinator() {
                 R.xml.devicesettings_headphones,
                 connectedOnly = false,
             )
-            if (supportsLowLatency()){
+            if (supportsLowLatency()) {
                 xmlScreen(
                     DeviceSpecificSettingsScreen.CONNECTION,
                     R.xml.devicesettings_headphones_low_latency,
                     connectedOnly = false,
                 )
             }
+            if (supportsTouchOptions()) {
+                screen(
+                    key = "pref_screen_touch_options",
+                    title = R.string.prefs_galaxy_touch_options,
+                    icon = R.drawable.ic_touch
+                ) {
+                    category(
+                        key = "oppo_touch_header_left",
+                        title = R.string.left_earbud,
+                    ) {
+                        enumList<NothingTapAction>(
+                            key = NothingBudsPreferences.PREF_CMF_BUDS_TOUCH__LEFT__TAP_2,
+                            title = R.string.double_tap,
+                            icon = R.drawable.ic_filter_2,
+                            defaultValue = NothingTapAction.OFF,
+                        )
+                        enumList<NothingTapAction>(
+                            key = NothingBudsPreferences.PREF_CMF_BUDS_TOUCH__LEFT__TAP_3,
+                            title = R.string.triple_tap,
+                            icon = R.drawable.ic_filter_3,
+                            defaultValue = NothingTapAction.OFF,
+                        )
+                        enumList<NothingTapAction>(
+                            key = NothingBudsPreferences.PREF_CMF_BUDS_TOUCH__LEFT__TAP_1_HOLD,
+                            title = R.string.tap_and_hold,
+                            icon = R.drawable.ic_horizontal_rule,
+                            defaultValue = NothingTapAction.OFF,
+                        )
+                        enumList<NothingTapAction>(
+                            key = NothingBudsPreferences.PREF_CMF_BUDS_TOUCH__LEFT__TAP_2_HOLD,
+                            title = R.string.double_tap_and_hold,
+                            icon = R.drawable.ic_double_tap_hold,
+                            defaultValue = NothingTapAction.OFF,
+                        )
+                    }
+                    category(
+                        key = "oppo_touch_header_right",
+                        title = R.string.right_earbud,
+                    ) {
+                        enumList<NothingTapAction>(
+                            key = NothingBudsPreferences.PREF_CMF_BUDS_TOUCH__RIGHT__TAP_2,
+                            title = R.string.double_tap,
+                            icon = R.drawable.ic_filter_2,
+                            defaultValue = NothingTapAction.OFF,
+                        )
+                        enumList<NothingTapAction>(
+                            key = NothingBudsPreferences.PREF_CMF_BUDS_TOUCH__RIGHT__TAP_3,
+                            title = R.string.triple_tap,
+                            icon = R.drawable.ic_filter_3,
+                            defaultValue = NothingTapAction.OFF,
+                        )
+                        enumList<NothingTapAction>(
+                            key = NothingBudsPreferences.PREF_CMF_BUDS_TOUCH__RIGHT__TAP_1_HOLD,
+                            title = R.string.tap_and_hold,
+                            icon = R.drawable.ic_horizontal_rule,
+                            defaultValue = NothingTapAction.OFF,
+                        )
+                        enumList<NothingTapAction>(
+                            key = NothingBudsPreferences.PREF_CMF_BUDS_TOUCH__RIGHT__TAP_2_HOLD,
+                            title = R.string.double_tap_and_hold,
+                            icon = R.drawable.ic_double_tap_hold,
+                            defaultValue = NothingTapAction.OFF,
+                        )
+                    }
+                }
+            }
         }
     }
 
     override fun getDefaultIconResource(): Int {
         return R.drawable.ic_device_nothingear
-    }
-
-    override fun getDeviceSpecificSettingsCustomizer(device: GBDevice): DeviceSpecificSettingsCustomizer? {
-        return EarSettingsCustomizer()
     }
 
     abstract fun incrementCounter(): Boolean

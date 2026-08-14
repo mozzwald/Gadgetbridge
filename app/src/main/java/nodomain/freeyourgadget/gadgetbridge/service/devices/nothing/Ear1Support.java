@@ -28,7 +28,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.UUID;
 
 import nodomain.freeyourgadget.gadgetbridge.GBApplication;
@@ -41,6 +40,7 @@ import nodomain.freeyourgadget.gadgetbridge.deviceevents.GBDeviceEventVersionInf
 import nodomain.freeyourgadget.gadgetbridge.devices.nothing.AbstractEarCoordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.nothing.prefs.NothingEqualizer;
 import nodomain.freeyourgadget.gadgetbridge.devices.nothing.prefs.NothingAudioMode;
+import nodomain.freeyourgadget.gadgetbridge.devices.nothing.prefs.NothingTapAction;
 import nodomain.freeyourgadget.gadgetbridge.impl.GBDevice;
 import nodomain.freeyourgadget.gadgetbridge.model.BatteryState;
 import nodomain.freeyourgadget.gadgetbridge.service.AbstractHeadphoneBTBRDeviceSupport;
@@ -484,7 +484,7 @@ public class Ear1Support extends AbstractHeadphoneBTBRDeviceSupport {
                 final byte tapTypeByte = buf.get();
                 final byte tapActionByte = buf.get();
 
-                final NothingTapType tapType = NothingTapType.fromCode(tapTypeByte);
+                final NothingTapAction.NothingTapType tapType = NothingTapAction.NothingTapType.fromCode(tapTypeByte);
                 if (tapType == null) {
                     LOG.warn("Unknown tap type 0x{}", Integer.toHexString(tapTypeByte));
                     continue;
@@ -515,7 +515,7 @@ public class Ear1Support extends AbstractHeadphoneBTBRDeviceSupport {
                 };
 
                 if (preferenceKey != null) {
-                    preferencesEvent.withPreference(preferenceKey, tapAction.name().toLowerCase(Locale.ROOT));
+                    preferencesEvent.withPreferences(tapAction.toPreferences(preferenceKey));
                 }
             }
             return preferencesEvent;
@@ -583,42 +583,41 @@ public class Ear1Support extends AbstractHeadphoneBTBRDeviceSupport {
         }
 
         public byte[] encodeTouchOptions(final String key, SharedPreferences prefs) {
-            final String actionString = prefs.getString(key, NothingTapAction.OFF.name());
-            final NothingTapAction action = NothingTapAction.valueOf(actionString.toUpperCase(Locale.ROOT));
+            final NothingTapAction action = NothingTapAction.fromPreferences(prefs, key);
             final byte side;
-            final NothingTapType tapType;
+            final NothingTapAction.NothingTapType tapType;
             switch (key) {
                 case NothingBudsPreferences.PREF_CMF_BUDS_TOUCH__LEFT__TAP_2:
                     side = battery_earphone_left;
-                    tapType = NothingTapType.TAP_2;
+                    tapType = NothingTapAction.NothingTapType.TAP_2;
                     break;
                 case NothingBudsPreferences.PREF_CMF_BUDS_TOUCH__LEFT__TAP_3:
                     side = battery_earphone_left;
-                    tapType = NothingTapType.TAP_3;
+                    tapType = NothingTapAction.NothingTapType.TAP_3;
                     break;
                 case NothingBudsPreferences.PREF_CMF_BUDS_TOUCH__LEFT__TAP_1_HOLD:
                     side = battery_earphone_left;
-                    tapType = NothingTapType.TAP_1_HOLD;
+                    tapType = NothingTapAction.NothingTapType.TAP_1_HOLD;
                     break;
                 case NothingBudsPreferences.PREF_CMF_BUDS_TOUCH__LEFT__TAP_2_HOLD:
                     side = battery_earphone_left;
-                    tapType = NothingTapType.TAP_2_HOLD;
+                    tapType = NothingTapAction.NothingTapType.TAP_2_HOLD;
                     break;
                 case NothingBudsPreferences.PREF_CMF_BUDS_TOUCH__RIGHT__TAP_2:
                     side = battery_earphone_right;
-                    tapType = NothingTapType.TAP_2;
+                    tapType = NothingTapAction.NothingTapType.TAP_2;
                     break;
                 case NothingBudsPreferences.PREF_CMF_BUDS_TOUCH__RIGHT__TAP_3:
                     side = battery_earphone_right;
-                    tapType = NothingTapType.TAP_3;
+                    tapType = NothingTapAction.NothingTapType.TAP_3;
                     break;
                 case NothingBudsPreferences.PREF_CMF_BUDS_TOUCH__RIGHT__TAP_1_HOLD:
                     side = battery_earphone_right;
-                    tapType = NothingTapType.TAP_1_HOLD;
+                    tapType = NothingTapAction.NothingTapType.TAP_1_HOLD;
                     break;
                 case NothingBudsPreferences.PREF_CMF_BUDS_TOUCH__RIGHT__TAP_2_HOLD:
                     side = battery_earphone_right;
-                    tapType = NothingTapType.TAP_2_HOLD;
+                    tapType = NothingTapAction.NothingTapType.TAP_2_HOLD;
                     break;
                 default:
                     LOG.error("Unknown touch option preference key {}", key);

@@ -68,9 +68,7 @@ abstract class AbstractEarCoordinator : AbstractBLClassicDeviceCoordinator() {
 //                deviceSpecificSettings.addRootScreen(DeviceSpecificSettingsScreen.TOUCH_OPTIONS)
 //            touchOptions.add(R.xml.devicesettings_cmf_buds_touch_options)
 //        }
-//        if (supportsSpatialAudio()) {
-//            audio.add(R.xml.devicesettings_nothing_spatial_audio)
-//        }
+
 
         return deviceSettings {
             screen(
@@ -123,6 +121,15 @@ abstract class AbstractEarCoordinator : AbstractBLClassicDeviceCoordinator() {
                         defaultValue = 2,
                         showValue = true,
                         dependency = "pref_nothing_ultra_bass_enabled"
+                    )
+                }
+                if (supportsSpatialAudio()) {
+                    switchSetting(
+                        key = "pref_nothing_spatial_audio",
+                        title = R.string.nothing_prefs_spatial_audio_title,
+                        summary = R.string.nothing_prefs_spatial_audio_summary,
+                        icon = R.drawable.ic_surround,
+                        defaultValue = false,
                     )
                 }
             }

@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 import nodomain.freeyourgadget.gadgetbridge.R;
+import nodomain.freeyourgadget.gadgetbridge.devices.nothing.prefs.NothingEqualizer;
 
 public class CmfBuds2PlusCoordinator extends AbstractEarCoordinator {
     @Override

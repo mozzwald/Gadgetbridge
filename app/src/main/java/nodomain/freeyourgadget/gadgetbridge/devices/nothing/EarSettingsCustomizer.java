@@ -30,6 +30,7 @@ import java.util.Set;
 import nodomain.freeyourgadget.gadgetbridge.activities.devicesettings.DeviceSettingsPreferenceConst;
 import nodomain.freeyourgadget.gadgetbridge.activities.devicesettings.DeviceSpecificSettingsCustomizer;
 import nodomain.freeyourgadget.gadgetbridge.activities.devicesettings.DeviceSpecificSettingsHandler;
+import nodomain.freeyourgadget.gadgetbridge.devices.nothing.prefs.NothingEqualizer;
 import nodomain.freeyourgadget.gadgetbridge.service.devices.nothing.NothingBudsPreferences;
 import nodomain.freeyourgadget.gadgetbridge.util.Prefs;
 
@@ -53,33 +54,6 @@ public class EarSettingsCustomizer implements DeviceSpecificSettingsCustomizer {
     @Override
     public void customizeSettings(final DeviceSpecificSettingsHandler handler, final Prefs prefs, final String rootKey) {
         final AbstractEarCoordinator earCoordinator = (AbstractEarCoordinator) handler.getDevice().getDeviceCoordinator();
-
-        final Preference equalizerPref = handler.findPreference(DeviceSettingsPreferenceConst.PREF_HEADPHONES_EQUALIZER);
-        if (equalizerPref instanceof ListPreference listPreference) {
-            final List<NothingEqualizer> supportedPresets = earCoordinator.getEqualizerPresets();
-            if (supportedPresets.isEmpty()) {
-                listPreference.setVisible(false);
-            } else {
-                final CharSequence[] originalEntries = listPreference.getEntries();
-                final CharSequence[] originalEntryValues = listPreference.getEntryValues();
-
-                final List<CharSequence> entries = new ArrayList<>();
-                final List<CharSequence> entryValues = new ArrayList<>();
-
-                for (int i = 0; i < originalEntryValues.length; i++) {
-                    final NothingEqualizer preset = NothingEqualizer.fromPreferenceValue(originalEntryValues[i].toString());
-                    if (preset == null || !supportedPresets.contains(preset)) {
-                        continue;
-                    }
-
-                    entries.add(originalEntries[i]);
-                    entryValues.add(originalEntryValues[i]);
-                }
-
-                listPreference.setEntries(entries.toArray(new CharSequence[0]));
-                listPreference.setEntryValues(entryValues.toArray(new CharSequence[0]));
-            }
-        }
 
         handler.addPreferenceHandlerFor(NothingBudsPreferences.PREF_CMF_BUDS_TOUCH__LEFT__TAP_2);
         handler.addPreferenceHandlerFor(NothingBudsPreferences.PREF_CMF_BUDS_TOUCH__LEFT__TAP_3);

@@ -39,7 +39,7 @@ import nodomain.freeyourgadget.gadgetbridge.deviceevents.GBDeviceEventUpdateDevi
 import nodomain.freeyourgadget.gadgetbridge.deviceevents.GBDeviceEventUpdatePreferences;
 import nodomain.freeyourgadget.gadgetbridge.deviceevents.GBDeviceEventVersionInfo;
 import nodomain.freeyourgadget.gadgetbridge.devices.nothing.AbstractEarCoordinator;
-import nodomain.freeyourgadget.gadgetbridge.devices.nothing.NothingEqualizer;
+import nodomain.freeyourgadget.gadgetbridge.devices.nothing.prefs.NothingEqualizer;
 import nodomain.freeyourgadget.gadgetbridge.devices.nothing.prefs.NothingAudioMode;
 import nodomain.freeyourgadget.gadgetbridge.impl.GBDevice;
 import nodomain.freeyourgadget.gadgetbridge.model.BatteryState;
@@ -158,7 +158,7 @@ public class Ear1Support extends AbstractHeadphoneBTBRDeviceSupport {
                 // OFF Response: 55 6001 4070 0000 5C FF FF95
                 break;
             case DeviceSettingsPreferenceConst.PREF_HEADPHONES_EQUALIZER:
-                sendCommand("set equalizer", nothingProtocol.encodeEqualizer(prefs.getString(DeviceSettingsPreferenceConst.PREF_HEADPHONES_EQUALIZER, NothingEqualizer.DIRAC.name())));
+                sendCommand("set equalizer", nothingProtocol.encodeEqualizer(prefs));
                 break;
             case DeviceSettingsPreferenceConst.PREF_NOTHING_EAR1_ULTRA_BASS_ENABLED:
             case DeviceSettingsPreferenceConst.PREF_NOTHING_EAR1_ULTRA_BASS_LEVEL:
@@ -442,7 +442,7 @@ public class Ear1Support extends AbstractHeadphoneBTBRDeviceSupport {
                 return preferencesEvent;
             }
 
-            preferencesEvent.withPreference(DeviceSettingsPreferenceConst.PREF_HEADPHONES_EQUALIZER, equalizerPreset.name());
+            preferencesEvent.withPreferences(equalizerPreset.toPreferences());
             return preferencesEvent;
         }
 
@@ -546,17 +546,21 @@ public class Ear1Support extends AbstractHeadphoneBTBRDeviceSupport {
             return encodeMessage((short) 0x120, low_latency, new byte[]{payload});
         }
 
-        byte[] encodeEqualizer(final String desired) {
+        byte[] encodeEqualizer(final NothingEqualizer requested) {
+            return encodeMessage((short) 0x120, equalizer, new byte[]{requested.getCode(), 0x00});
+        }
+
+        byte[] encodeEqualizer(final SharedPreferences desired) {
             NothingEqualizer preset = NothingEqualizer.DIRAC;
 
-            final NothingEqualizer requested = NothingEqualizer.fromPreferenceValue(desired);
+            final NothingEqualizer requested = NothingEqualizer.fromPreferences(desired);
             if (requested != null) {
                 preset = requested;
             } else {
                 LOG.warn("Unknown equalizer preset: {}, using default", desired);
             }
 
-            return encodeMessage((short) 0x120, equalizer, new byte[]{preset.getCode(), 0x00});
+            return encodeEqualizer(preset);
         }
 
         byte[] encodeUltraBass(final boolean enabled, final int level) {

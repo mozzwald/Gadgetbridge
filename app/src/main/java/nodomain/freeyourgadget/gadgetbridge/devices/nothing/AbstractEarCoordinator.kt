@@ -26,6 +26,7 @@ import nodomain.freeyourgadget.gadgetbridge.activities.devicesettings.dsl.device
 import nodomain.freeyourgadget.gadgetbridge.devices.AbstractBLClassicDeviceCoordinator
 import nodomain.freeyourgadget.gadgetbridge.devices.DeviceCoordinator
 import nodomain.freeyourgadget.gadgetbridge.devices.nothing.prefs.NothingAudioMode
+import nodomain.freeyourgadget.gadgetbridge.devices.nothing.prefs.NothingEqualizer
 import nodomain.freeyourgadget.gadgetbridge.impl.GBDevice
 import nodomain.freeyourgadget.gadgetbridge.model.BatteryConfig
 import nodomain.freeyourgadget.gadgetbridge.service.DeviceSupport
@@ -62,9 +63,6 @@ abstract class AbstractEarCoordinator : AbstractBLClassicDeviceCoordinator() {
     override fun getDeviceSettings(device: GBDevice): DeviceSettingsSpec {
 
         //still missing from below
-//        if (!this.equalizerPresets!!.isEmpty()) {
-//            audio.add(R.xml.devicesettings_nothing_equalizer)
-//        }
 //        if (supportsUltraBass()) {
 //            audio.add(R.xml.devicesettings_nothing_ultra_bass)
 //        }
@@ -104,6 +102,14 @@ abstract class AbstractEarCoordinator : AbstractBLClassicDeviceCoordinator() {
                         NothingAudioMode.TRANSPARENCY.takeUnless { supportsTransparency() }
                     ) }
                 )
+                if (!equalizerPresets!!.isEmpty()) {
+                    enumList<NothingEqualizer>(
+                        key = DeviceSettingsPreferenceConst.PREF_HEADPHONES_EQUALIZER,
+                        title = R.string.prefs_equalizer_preset,
+                        icon = R.drawable.ic_equalizer,
+                        defaultValue = NothingEqualizer.DIRAC,
+                    )
+                }
 
             }
             xmlScreen(

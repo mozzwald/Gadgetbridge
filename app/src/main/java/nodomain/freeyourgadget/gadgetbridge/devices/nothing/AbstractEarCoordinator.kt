@@ -63,9 +63,6 @@ abstract class AbstractEarCoordinator : AbstractBLClassicDeviceCoordinator() {
     override fun getDeviceSettings(device: GBDevice): DeviceSettingsSpec {
 
         //still missing from below
-//        if (supportsUltraBass()) {
-//            audio.add(R.xml.devicesettings_nothing_ultra_bass)
-//        }
 //        if (supportsTouchOptions()) {
 //            val touchOptions =
 //                deviceSpecificSettings.addRootScreen(DeviceSpecificSettingsScreen.TOUCH_OPTIONS)
@@ -110,7 +107,24 @@ abstract class AbstractEarCoordinator : AbstractBLClassicDeviceCoordinator() {
                         defaultValue = NothingEqualizer.DIRAC,
                     )
                 }
-
+                if (supportsUltraBass()) {
+                    switchSetting(
+                        key = "pref_nothing_ultra_bass_enabled",
+                        title = R.string.nothing_prefs_ultra_bass_title,
+                        summary = R.string.nothing_prefs_ultra_bass_summary,
+                        icon = R.drawable.ic_speaker,
+                        defaultValue = false,
+                    )
+                    seekbar(
+                        key = "pref_nothing_ultra_bass_level",
+                        title = R.string.nothing_prefs_ultra_bass_level_title,
+                        icon = R.drawable.ic_speaker,
+                        max = 5, //min is clamped to 1 in encodeUltraBass() of Ear1Support.java, was previously set also in the layout file
+                        defaultValue = 2,
+                        showValue = true,
+                        dependency = "pref_nothing_ultra_bass_enabled"
+                    )
+                }
             }
             xmlScreen(
                 DeviceSpecificSettingsScreen.CALLS_AND_NOTIFICATIONS,

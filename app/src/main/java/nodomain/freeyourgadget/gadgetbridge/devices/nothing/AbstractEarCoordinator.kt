@@ -94,6 +94,9 @@ abstract class AbstractEarCoordinator : AbstractBLClassicDeviceCoordinator() {
                         title = R.string.prefs_equalizer_preset,
                         icon = R.drawable.ic_equalizer,
                         defaultValue = NothingEqualizer.DIRAC,
+                        filter = {
+                            equalizerPresets.contains(it)
+                        }
                     )
                 }
                 if (supportsUltraBass()) {

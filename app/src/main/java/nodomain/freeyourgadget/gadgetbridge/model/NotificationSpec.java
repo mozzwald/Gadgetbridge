@@ -32,6 +32,10 @@ public class NotificationSpec {
     public String title;
     public String subject;
     public String body;
+    /**
+     * MessagingStyle conversation metadata. The sender and body identify the latest message,
+     * while the generic title, sender, and body remain unchanged for devices that do not opt in.
+     */
     public String conversationTitle;
     public String conversationSender;
     public String conversationBody;

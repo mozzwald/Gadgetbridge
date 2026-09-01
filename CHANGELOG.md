@@ -8,6 +8,7 @@
 * Initial support for GRV FC1, Swiss Peak (GloryFit)
 * Initial support for Jabra Evolve2 55
 * Initial support for Alt Vibe (MoYoung / Da Fit)
+* Initial support for Dbasne TS29B (MoYoung / Da Fit)
 * Initial support for Xiaomi Watch 5
 * Experimental support for 59 new Garmin devices
 * 1MORE SonoFlow: Add quick settings
